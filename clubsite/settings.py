@@ -252,6 +252,41 @@ ADMINS = (
     ),
 )
 
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'require_debug_true': {'()': 'django.utils.log.RequireDebugTrue'},
+        'require_debug_false': {'()': 'django.utils.log.RequireDebugFalse'},
+        'throttle_database_connection_emails': {
+            '()': 'clubsite.alert_filters.ThrottleDatabaseConnectionEmails',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'filters': ['require_debug_true'],
+        },
+        'mail_admins': {
+            'level': 'ERROR',
+            'class': 'django.utils.log.AdminEmailHandler',
+            'filters': ['require_debug_false', 'throttle_database_connection_emails'],
+        },
+        'production_errors': {
+            'level': 'ERROR',
+            'class': 'logging.StreamHandler',
+            'filters': ['require_debug_false'],
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console', 'production_errors', 'mail_admins'],
+            'level': 'INFO',
+        },
+    },
+}
+
 # contact form emails
 
 MANAGERS = (

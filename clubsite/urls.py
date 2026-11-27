@@ -21,6 +21,7 @@ from django.conf.urls.static import static
 from django.contrib.sitemaps.views import sitemap
 from accounts import views as account_views
 from pages.sitemaps import StaticSitemap
+from clubsite.views import robots_txt
 
 from django.conf.urls import url
 
@@ -29,6 +30,7 @@ sitemaps = {
 }
 
 urlpatterns = [
+    path('robots.txt', robots_txt, name='robots_txt'),
     path('admin/', admin.site.urls),
     path('accounts/signin/', account_views.signin_to_home),
     path('accounts/', include('userena.urls')),
