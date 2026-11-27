@@ -11,7 +11,7 @@ from clubsite.alert_filters import ThrottleDatabaseConnectionEmails
 
 
 class RobotsTests(SimpleTestCase):
-    def test_robots_rules_cover_calendar_and_signin(self):
+    def test_robots_rules_cover_daily_and_weekly_calendar_and_signin(self):
         response = self.client.get("/robots.txt")
 
         self.assertEqual(response.status_code, 200)
@@ -20,6 +20,7 @@ class RobotsTests(SimpleTestCase):
             response.content.decode(),
             "User-agent: *\n"
             "Disallow: /schedule/calendar/daily/\n"
+            "Disallow: /schedule/calendar/week/\n"
             "Disallow: /accounts/signin\n",
         )
 
