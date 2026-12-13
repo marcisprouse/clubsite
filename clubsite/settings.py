@@ -468,5 +468,6 @@ TINYMCE_DEFAULT_CONFIG = {
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
+CAPTCHA_TIMEOUT = 30  # Minutes from opening a form to submitting it.
 CAPTCHA_2X_IMAGE = True
 CAPTCHA_NOISE_FUNCTIONS = ('captcha.helpers.noise_null','captcha.helpers.noise_dots',)

@@ -42,10 +42,37 @@
         <hr>
         <form method="post">
           {% csrf_token %}
-          {% for field in form %}
+          {% if form.errors %}
+            <div class="alert alert-danger" role="alert">
+              <strong>Your application hasn’t been submitted yet.</strong>
+              <p>Your entries are still below. Review the messages before trying again.</p>
+              {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+              {% endfor %}
+              {% if form.captcha.errors %}
+                <p><a href="#verification-code">Go to the verification code</a></p>
+              {% endif %}
+              <p>If you still have trouble, <a href="{% url 'public_form' %}">contact the club</a> for help.</p>
+            </div>
+          {% endif %}
+          {% for field in form.visible_fields %}
+            {% if field.name == 'captcha' %}
+            <div class="fieldWrapper" id="verification-code">
+              {% if form.errors %}
+                <p>A new verification image is shown below. Enter the new code before submitting again.</p>
+              {% else %}
+                <p>Enter the code shown below when you’re ready to submit.</p>
+              {% endif %}
+              {{ field|as_crispy_field }}
+            </div>
+            {% else %}
             <div class="fieldWrapper">
               {{ field|as_crispy_field }}
             </div>
+            {% endif %}
+          {% endfor %}
+          {% for field in form.hidden_fields %}
+            {{ field }}
           {% endfor %}
           <br>
           <input class="button" type="submit" value="Submit Application">

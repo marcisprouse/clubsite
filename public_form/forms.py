@@ -142,8 +142,14 @@ class CustomContactForm(AkismetContactForm):
 
 
 class MembershipApplicationForm(forms.ModelForm):
-    SPAM_MESSAGE = _("Your application was classified as spam.")
-    captcha = CaptchaField()
+    SPAM_MESSAGE = _("We couldn't verify this submission.")
+    captcha = CaptchaField(
+        label=_("Verification code"),
+        error_messages={
+            "required": _("Enter the code shown in the image."),
+            "invalid": _("The code was incorrect or expired. Enter the new code shown in the image and submit again."),
+        },
+    )
     hidden_field = forms.CharField(required=False, widget=forms.HiddenInput)
 
     def __init__(self, *args, request=None, **kwargs):
@@ -175,7 +181,7 @@ class MembershipApplicationForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
         if cleaned_data.get("hidden_field"):
-            raise forms.ValidationError("Spam detected.")
+            raise forms.ValidationError(self.SPAM_MESSAGE)
         self._check_akismet()
         return cleaned_data
 
