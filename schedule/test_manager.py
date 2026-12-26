@@ -17,6 +17,19 @@ class ManagerTests(TestCase):
         request.user.my_profile = SimpleNamespace(
             member_coyote_lakes_qualifying_address=SimpleNamespace(certificate_number=1))
         self.assertContains(manage_calendar(request), "Find dates")
+        self.post(**self.data)
+        keys = [item.key for item in upcoming(date(2027, 1, 14), "")]
+        for count in (1, 2):
+            review = RequestFactory().post(self.url, {"action": "review", "dates": keys[:count]})
+            review.user = request.user
+            response = manage_calendar(review)
+            self.assertContains(response, 'name="dates"', count=count)
+            self.assertContains(response, 'checked>', count=count)
+            self.assertContains(response, "Change selected dates")
+        change = RequestFactory().post(self.url, {"action": "select", "dates": keys[:1]})
+        change.user = request.user
+        self.assertContains(manage_calendar(change), 'name="dates"', count=3)
+        self.assertFalse(Occurrence.objects.filter(cancelled=True).exists())
         invalid = RequestFactory().post(self.url, {"action": "review", "dates": ["stale"]})
         invalid.user = request.user
         self.assertContains(manage_calendar(invalid), "Select the dates again")

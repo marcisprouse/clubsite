@@ -13,6 +13,14 @@
 .club-manager .dates label {padding:10px;border-bottom:1px solid #dae5e6;cursor:pointer}
 .club-manager input[type=checkbox] {width:18px;height:18px;vertical-align:middle;margin-right:8px}
 .club-manager button,.club-manager a {margin:4px}
+.club-manager details {border-bottom:1px solid #cadbdd}
+.club-manager summary {display:flex;align-items:center;gap:10px;cursor:pointer;color:#08686c;font-weight:600;padding:12px 0;list-style:none}
+.club-manager summary::-webkit-details-marker {display:none}
+.club-manager summary::before {content:"+";font-size:24px;line-height:1;width:24px;text-align:center}
+.club-manager details[open] summary::before {content:"−"}
+.club-manager summary:focus-visible {outline:2px solid #08686c}
+.club-manager details p {margin:0 0 14px 34px;color:#213c43}
+.club-manager input[type=checkbox] {appearance:auto;position:static;display:inline-block;opacity:1;accent-color:#08686c}
 </style>
 {% endblock %}
 {% block content %}
@@ -28,6 +36,17 @@
 {% for item in chosen %}<input type="hidden" name="dates" value="{{ item.key }}">{% endfor %}
 <fieldset>
 <h3>{% if action == 'edit' %}Edit activity{% elif action == 'copy' %}Copy as new · Empty signup list{% else %}Add an activity{% endif %}</h3>
+{% if action == 'edit' %}
+<details><summary>How do I change a date or keep signups?</summary>
+<p>To move the same gathering, change the date or time and check “I’m rescheduling” to keep signups. For a separate gathering with a fresh list, go back and choose <strong>Copy as new</strong>.</p>
+<p>For a repeating activity, leave the series box unchecked to edit just this date. Select it to update details on this and later saved dates. Reschedule one date at a time.</p></details>
+{% else %}
+<details><summary>How do I schedule one or more dates?</summary>
+<p>{% if action == 'copy' %}Choose a new date for the copy. Previous signups stay with the original gathering. {% endif %}Enter the first date and times. Choose <strong>Once only</strong> or pick a repeat pattern and enter the last date under <strong>Repeat through</strong>.</p>
+<p>Click <strong>Preview dates</strong>, check the list, then click <strong>Save activity</strong>. Preview again after changing dates.</p></details>
+{% endif %}
+<details><summary>How do I collect RSVPs or ask for help?</summary>
+<p>Check <strong>Request RSVPs</strong> for an attendance list. To ask what members will bring, also check <strong>Ask attendees to bring something</strong> and explain what’s needed in the description. Choose <strong>Request volunteers</strong> for helpers.</p></details>
 {{ form.non_field_errors }}
 <div class="fields">
 {% for field in form %}<div {% if field.name == 'description' %}style="grid-column:1/-1"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
@@ -48,9 +67,33 @@
 </fieldset>
 </form>
 {% else %}
+{% if action != 'review' or not chosen %}
 <form method="post">{% csrf_token %}<button name="action" value="add">Add an activity</button></form>
+<details><summary>How do I add a repeating activity?</summary><p>Click <strong>Add an activity</strong>, enter the first date and time, then choose a repeat pattern and an ending date. Preview all dates before saving.</p></details>
+{% endif %}
 <fieldset>
+{% if action == 'review' and chosen %}
+<h3>Review cancellations</h3>
+<p>Only checked dates will be cancelled when you confirm. Uncheck any date you want to keep.</p>
+<details><summary>How do I add more dates or start over?</summary><p>Choose <strong>Change selected dates</strong> to return to the full list. Check each date you want to cancel, then choose <strong>Review cancellations</strong> again.</p></details>
+<form method="post">
+{% csrf_token %}
+<div class="dates">
+{% for item in chosen %}
+<label><input type="checkbox" name="dates" value="{{ item.key }}" checked> {{ item.title }} · {{ item.start|date:"l, M j, Y · g:i a" }}</label>
+{% endfor %}
+</div>
+<button name="action" value="cancel" class="danger">Confirm cancellation</button>
+<button name="action" value="select">Change selected dates</button>
+<a href="{{ request.get_full_path }}">Go back</a>
+</form>
+{% else %}
 <h3>Find an activity</h3>
+<details><summary>How do I find a date?</summary><p>Enter part of the name, such as “Social”, or leave it blank for all activities. Pick the first day of the eight weeks you want to see and click <strong>Find dates</strong>. Searching clears your selections.</p></details>
+<details><summary>How do I cancel one or more dates?</summary><p>Check each date you want to cancel, then click <strong>Review cancellations</strong>. For example, if Mahjong skips two weeks, check just those two dates. Check the list again before clicking <strong>Confirm cancellation</strong>.</p>
+<p>Members will see the cancelled dates on the calendar. Signups close and existing responses stay on file.</p></details>
+<details><summary>How do I restore a cancelled date?</summary><p>Check only the cancelled dates you want to put back on the schedule. <strong>Restore selected dates</strong> restores them immediately.</p></details>
+<details><summary>Should I edit or copy?</summary><p>Check one date. Choose <strong>Edit one date</strong> to change the same gathering or <strong>Copy as new</strong> to start a separate activity with an empty signup list.</p></details>
 <form method="get">
 <div class="fields">
 <label>Activity name<input name="q" value="{{ query }}" placeholder="Search by name"></label>
@@ -60,12 +103,7 @@
 </form>
 <form method="post">
 {% csrf_token %}
-{% if action == 'review' and chosen %}
-<h4>Cancel only these dates?</h4>
-{% for item in chosen %}<p>{{ item.title }} · {{ item.start }}</p><input type="hidden" name="dates" value="{{ item.key }}">{% endfor %}
-<button name="action" value="cancel" class="danger">Confirm cancellation</button>
-<a href="{{ request.get_full_path }}">Go back</a>
-{% else %}
+<p>Check one date to edit or copy. Check one or more dates to cancel or restore.</p>
 <div class="dates">
 {% for item in rows %}
 <label><input type="checkbox" name="dates" value="{{ item.key }}" {% if item.key in selected %}checked{% endif %}>{{ item.start|date:"D, M j, Y · g:i a" }} · {% include "schedule/_event_title.html" with occurrence=item %}{% if item.rsvp %} · RSVP{% endif %}</label>
@@ -75,8 +113,8 @@
 <button name="action" value="copy">Copy as new</button>
 <button name="action" value="review" class="danger">Review cancellations</button>
 <button name="action" value="restore">Restore selected dates</button>
-{% endif %}
 </form>
+{% endif %}
 </fieldset>
 {% endif %}
 </div>

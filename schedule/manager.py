@@ -145,6 +145,9 @@ def manage_calendar(request):
     selected = request.POST.getlist("dates")
     chosen = [item for item in rows if item.key in selected]
     action = request.POST.get("action")
+    if action == "select":
+        # Return to the full list with the remaining review boxes checked.
+        action = None
     form = None
     error = ""
     with transaction.atomic():
