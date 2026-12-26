@@ -1,9 +1,9 @@
-{% extends "base_nav.html" %}
+{% extends "sitebase.html" %}
 {% block title %}Member Profile Directory{% endblock %}
 {% block head %}
 {{ block.super }}
 <style>
-  .club-directory { padding: 45px 2% 32px; }
+  .club-directory { padding-inline: 2%; }
   .club-directory h1 {font-size:clamp(24px,3vw,36px)}
   .club-directory form, .club-directory .letters {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
   .club-directory input {padding:9px;border:1px solid #75868c;border-radius:4px;max-width:100%;min-width:0}
@@ -40,7 +40,8 @@
 {% endblock %}
 {% block content %}
 {% include "pages/page_title.html" %}
-<section class="club-directory">
+<section class="page-section-ptb">
+<div class="club-directory mt-150">
   <h1>Member Profile Directory</h1>
   <form action="{% url 'userena_profile_list' %}" method="get" role="search">
     <label for="member-name">Find a member</label>
@@ -73,5 +74,6 @@
       {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&amp;q={{ search|urlencode }}&amp;letter={{ initial }}">Next</a>{% endif %}
     </nav>
   {% endif %}
+</div>
 </section>
 {% endblock %}
