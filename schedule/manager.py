@@ -133,7 +133,6 @@ def save_dates(items):
 
 
 @staff_member_required
-@transaction.atomic
 def manage_calendar(request):
     params = request.GET
     query = params.get("q", "").strip()
@@ -148,77 +147,78 @@ def manage_calendar(request):
     action = request.POST.get("action")
     form = None
     error = ""
-    try:
-        if action and (len(chosen) != len(selected) or (action != "add" and not chosen)):
-            raise ValidationError("Select the dates again from the current list.")
-        if action in ("cancel", "restore"):
-            for item in save_dates(chosen):
-                item.cancelled = action == "cancel"
-                item.save(update_fields=["cancelled", "updated_on"])
-            messages.success(request, f"{len(chosen)} dates updated.")
-            return redirect(request.get_full_path())
-        if action in ("edit", "copy", "add"):
-            if action != "add" and len(chosen) != 1:
-                raise ValidationError("Choose one date to edit or copy.")
-            source = chosen[0] if action != "add" else None
-            initial = {}
-            if source:
-                start = timezone.localtime(source.start)
-                description = source.description
-                if action == "copy":
-                    description = RSVP_MARKDOWN_LINK_PATTERN.sub("", description)
-                initial = dict(title=source.title, description=description,
-                               day=start.date(), start=start.time(), end=timezone.localtime(source.end).time(),
-                               listed=not source.exclude, rsvp=source.rsvp, bring=source.bring,
-                               need_volunteers=source.need_volunteers)
-            form = ActivityForm(request.POST if "submit_activity" in request.POST else None,
-                                initial=initial, editing=action == "edit")
-            if form.is_valid() and request.POST.get("submit_activity") == "save":
-                event = form.event
-                if action == "edit":
-                    item = save_dates(chosen)[0]
-                    if item.start != event.start or item.end != event.end:
-                        if not request.POST.get("reschedule"):
-                            raise ValidationError("Confirm rescheduling to keep signups, or use Copy as new.")
-                        if any(other.event_id == item.event_id and other.original_start != item.original_start
-                               and other.start == event.start for other in upcoming(event.start.date(), "")):
-                            raise ValidationError("That date and time already belong to this activity.")
-                    item.start, item.end = event.start, event.end
-                    if request.POST.get("series") and item.event.rule_id:
-                        if source.start != event.start or source.end != event.end:
-                            raise ValidationError("Reschedule one date at a time.")
-                        parent = item.event
-                        future = parent.occurrence_set.filter(start__gte=item.start)
-                        for field in ("title", "description", "exclude"):
-                            old = getattr(source, field)
-                            new = getattr(event, field)
-                            if old == new:
-                                continue
-                            future.filter(**{field: old}).update(
-                                **{field: new, "updated_on": timezone.now()})
-                        changes = {field: form.cleaned_data[field] for field in
-                                   ("rsvp", "bring", "need_volunteers")
-                                   if form.cleaned_data[field] != getattr(source, field)}
-                        if changes:
-                            future.update(**changes, updated_on=timezone.now())
-                        messages.success(request, f"Updated details across {future.count()} saved dates.")
-                        return redirect("manage_calendar")
+    with transaction.atomic():
+        try:
+            if action and (len(chosen) != len(selected) or (action != "add" and not chosen)):
+                raise ValidationError("Select the dates again from the current list.")
+            if action in ("cancel", "restore"):
+                for item in save_dates(chosen):
+                    item.cancelled = action == "cancel"
+                    item.save(update_fields=["cancelled", "updated_on"])
+                messages.success(request, f"{len(chosen)} dates updated.")
+                return redirect(request.get_full_path())
+            if action in ("edit", "copy", "add"):
+                if action != "add" and len(chosen) != 1:
+                    raise ValidationError("Choose one date to edit or copy.")
+                source = chosen[0] if action != "add" else None
+                initial = {}
+                if source:
+                    start = timezone.localtime(source.start)
+                    description = source.description
+                    if action == "copy":
+                        description = RSVP_MARKDOWN_LINK_PATTERN.sub("", description)
+                    initial = dict(title=source.title, description=description,
+                                   day=start.date(), start=start.time(), end=timezone.localtime(source.end).time(),
+                                   listed=not source.exclude, rsvp=source.rsvp, bring=source.bring,
+                                   need_volunteers=source.need_volunteers)
+                form = ActivityForm(request.POST if "submit_activity" in request.POST else None,
+                                    initial=initial, editing=action == "edit")
+                if form.is_valid() and request.POST.get("submit_activity") == "save":
+                    event = form.event
+                    if action == "edit":
+                        item = save_dates(chosen)[0]
+                        if item.start != event.start or item.end != event.end:
+                            if not request.POST.get("reschedule"):
+                                raise ValidationError("Confirm rescheduling to keep signups, or use Copy as new.")
+                            if any(other.event_id == item.event_id and other.original_start != item.original_start
+                                   and other.start == event.start for other in upcoming(event.start.date(), "")):
+                                raise ValidationError("That date and time already belong to this activity.")
+                        item.start, item.end = event.start, event.end
+                        if request.POST.get("series") and item.event.rule_id:
+                            if source.start != event.start or source.end != event.end:
+                                raise ValidationError("Reschedule one date at a time.")
+                            parent = item.event
+                            future = parent.occurrence_set.filter(start__gte=item.start)
+                            for field in ("title", "description", "exclude"):
+                                old = getattr(source, field)
+                                new = getattr(event, field)
+                                if old == new:
+                                    continue
+                                future.filter(**{field: old}).update(
+                                    **{field: new, "updated_on": timezone.now()})
+                            changes = {field: form.cleaned_data[field] for field in
+                                       ("rsvp", "bring", "need_volunteers")
+                                       if form.cleaned_data[field] != getattr(source, field)}
+                            if changes:
+                                future.update(**changes, updated_on=timezone.now())
+                            messages.success(request, f"Updated details across {future.count()} saved dates.")
+                            return redirect("manage_calendar")
+                        else:
+                            form.apply_to(item)
                     else:
-                        form.apply_to(item)
-                else:
-                    calendars = Calendar.objects.select_for_update()
-                    event.calendar = calendars.get(pk=source.event.calendar_id) if source else calendars.get()
-                    event.creator = request.user
-                    if Event.objects.filter(calendar=event.calendar, title__iexact=event.title,
-                                            start=event.start).exists():
-                        raise ValidationError("This activity already starts at that time.")
-                    event.save()
-                    for stamp in form.dates:
-                        form.apply_to(event._create_occurrence(stamp))
-                messages.success(request, f"Saved {event.title} for {len(form.dates)} date(s).")
-                return redirect("manage_calendar")
-    except ValidationError as exc:
-        transaction.set_rollback(True)
-        error = " ".join(exc.messages)
+                        calendars = Calendar.objects.select_for_update()
+                        event.calendar = calendars.get(pk=source.event.calendar_id) if source else calendars.get()
+                        event.creator = request.user
+                        if Event.objects.filter(calendar=event.calendar, title__iexact=event.title,
+                                                start=event.start).exists():
+                            raise ValidationError("This activity already starts at that time.")
+                        event.save()
+                        for stamp in form.dates:
+                            form.apply_to(event._create_occurrence(stamp))
+                    messages.success(request, f"Saved {event.title} for {len(form.dates)} date(s).")
+                    return redirect("manage_calendar")
+        except ValidationError as exc:
+            transaction.set_rollback(True)
+            error = " ".join(exc.messages)
     return render(request, "schedule/manage.html", dict(rows=rows, day=day, query=query,
                   form=form, action=action, chosen=chosen, selected=selected, error=error))

@@ -17,6 +17,9 @@ class ManagerTests(TestCase):
         request.user.my_profile = SimpleNamespace(
             member_coyote_lakes_qualifying_address=SimpleNamespace(certificate_number=1))
         self.assertContains(manage_calendar(request), "Find dates")
+        invalid = RequestFactory().post(self.url, {"action": "review", "dates": ["stale"]})
+        invalid.user = request.user
+        self.assertContains(manage_calendar(invalid), "Select the dates again")
         request = RequestFactory().post(self.url, dict(self.data, submit_activity="preview"),
                                         **{"HTTP_HOST": "testserver"})
         request.user = SimpleNamespace(username="staff", is_authenticated=True, is_active=True, is_staff=True,
