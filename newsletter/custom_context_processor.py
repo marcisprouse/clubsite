@@ -117,7 +117,7 @@ def occurrences_this_week(request):
     act_with_id_list=[]
 
     for act_with_id in activity_week_list:
-        if act_with_id.id != None:
+        if act_with_id.id is not None and not act_with_id.cancelled:
             act_with_id_list.append(act_with_id)
 
     ''' This will filter the activities that need volunteers.'''
@@ -169,7 +169,7 @@ def occurrences_next_thirty(request):
     act_with_id_thirty_list=[]
 
     for act_with_id_thirty in activity_thirty_list:
-        if act_with_id_thirty.id != None:
+        if act_with_id_thirty.id is not None and not act_with_id_thirty.cancelled:
             act_with_id_thirty_list.append(act_with_id_thirty)
 
     ''' This will filter the activities that need volunteers.'''
@@ -223,7 +223,7 @@ def occurrences_next_sixty(request):
     act_with_id_sixty_list=[]
 
     for act_with_id_sixty in activity_sixty_list:
-        if act_with_id_sixty.id != None:
+        if act_with_id_sixty.id is not None and not act_with_id_sixty.cancelled:
             act_with_id_sixty_list.append(act_with_id_sixty)
 
     ''' This will filter the activities that need volunteers.'''
@@ -276,7 +276,7 @@ def occurrences_next_ninety(request):
     act_with_id_ninety_list=[]
 
     for act_with_id_ninety in activity_ninety_list:
-        if act_with_id_ninety.id != None:
+        if act_with_id_ninety.id is not None and not act_with_id_ninety.cancelled:
             act_with_id_ninety_list.append(act_with_id_ninety)
 
     ''' This will filter the activities that need volunteers.'''
@@ -328,7 +328,7 @@ def occurrences_next_twohundred(request):
     act_with_id_twohundred_list=[]
 
     for act_with_id_twohundred in activity_twohundred_list:
-        if act_with_id_twohundred.id != None:
+        if act_with_id_twohundred.id is not None and not act_with_id_twohundred.cancelled:
             act_with_id_twohundred_list.append(act_with_id_twohundred)
 
     ''' This will filter the activities that need volunteers.'''

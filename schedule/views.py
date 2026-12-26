@@ -445,13 +445,10 @@ def _api_occurrences(start, end, calendar_slug, timezone):
             # make event start and end dates aware in given timezone
             event_start = event_start.astimezone(current_tz)
             event_end = event_end.astimezone(current_tz)
-        if occurrence.cancelled:
-            # fixes bug 508
-            continue
         response_data.append(
             {
                 "id": occurrence_id,
-                "title": occurrence.title,
+                "title": ("CANCELLED — " if occurrence.cancelled else "") + occurrence.title,
                 "start": event_start,
                 "end": event_end,
                 "existed": existed,

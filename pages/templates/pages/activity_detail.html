@@ -42,14 +42,17 @@
                       </div>
                       <div class="entry-content">
                             <ul style="list-style-type: none;">
-                                <h4>{{ occurrence.title }}</h4>
+                                <h4>{% include "schedule/_event_title.html" %}</h4>
                                 <p style="font-size:1em;">
                                     <strong>When:</strong><br>
                                     {{ occurrence.start }}
                                 </p>
+                                {% if not occurrence.cancelled %}
                                 <div class="row">
-                                    {% if occurrence.need_volunteers == True %}<p><a href="{% url 'pages:volunteer_detail' pk=occurrence.id %}" style=" color:MediumOrchid;">Volunteers Needed</a>&nbsp;&nbsp;</p>{% endif %}{% if occurrence.rsvp == True %}<p>&nbsp;&nbsp;<a href="{% url 'pages:rsvp_detail' pk=occurrence.id %}" style=" color:MediumOrchid;">RSVP Requested</a></p>{% endif %}
+                                    {% if occurrence.need_volunteers %}<p><a href="{% url 'pages:volunteer_detail' pk=occurrence.id %}">Volunteers Needed</a></p>{% endif %}
+                                    {% if occurrence.rsvp %}<p><a href="{% url 'pages:rsvp_detail' pk=occurrence.id %}">RSVP Requested</a></p>{% endif %}
                                 </div>
+                                {% endif %}
                                 <li>
                                     <p style="font-size:1em;">
                                         <strong>Description:</strong><br>

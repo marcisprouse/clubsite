@@ -1,0 +1,9 @@
+{% if feature.ongoing %}
+  {% if feature.schedule_only or not feature.next_date %}
+    <a href="{% url 'schedule' %}">See the club calendar for dates and times</a>
+  {% else %}
+    <strong>Next gathering · {{ feature.next_date.start|date:"l, F j, Y" }} at {{ feature.next_date.start|time:"g:i a" }}</strong>
+  {% endif %}
+{% else %}
+  <strong>{{ feature.feature_day_time|date:"l, F d, Y" }} at {{ feature.feature_day_time|date:"g:i a" }}</strong>
+{% endif %}

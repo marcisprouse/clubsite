@@ -1,4 +1,5 @@
 from django.urls import re_path
+from schedule.manager import manage_calendar
 from django.views.generic.list import ListView
 
 from schedule.feeds import CalendarICalendar, UpcomingEventsFeed
@@ -25,6 +26,7 @@ from schedule.views import (
 
 
 urlpatterns = [
+    re_path(r"^manage/$", manage_calendar, name="manage_calendar"),
     re_path(r"^$", ListView.as_view(model=Calendar), name="calendar_list"),
     re_path(
         r"^calendar/year/(?P<calendar_slug>[-\w]+)/$",

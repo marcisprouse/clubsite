@@ -64,6 +64,7 @@ class OccurrenceDetailView(DetailView):
 
 
 class VolunteerDetailView(DetailView):
+    queryset = Occurrence.objects.filter(cancelled=False)
     model = Occurrence
     template_name = "pages/volunteer_detail.html"
 
@@ -71,6 +72,7 @@ class VolunteerDetailView(DetailView):
 
 
 class RSVPDetailView(DetailView):
+    queryset = Occurrence.objects.filter(cancelled=False)
     model = Occurrence
     template_name = "pages/rsvp_detail.html"
 
@@ -81,7 +83,7 @@ from .forms import VolunteerForm
 
 class VolunteerCreateView(LoginRequiredMixin, View):
     def post(self, request, pk) :
-        a = get_object_or_404(Occurrence, id=pk)
+        a = get_object_or_404(Occurrence, id=pk, cancelled=False)
         volunteer = Volunteer(text=request.POST['volunteer'], owner=request.user, occurrence=a)
         volunteer.save()
         return redirect(reverse('pages:volunteer_detail', args=[pk]))
@@ -112,7 +114,7 @@ from .forms import MemberrsvpForm
 class MemberrsvpCreateView(LoginRequiredMixin, View):
 
     def post(self, request, pk) :
-        a = get_object_or_404(Occurrence, id=pk)
+        a = get_object_or_404(Occurrence, id=pk, cancelled=False)
         memberrsvp = Memberrsvp(
             attending=request.POST['attending'],
             mealchoice = request.POST.get('mealchoice', '------'),
@@ -184,7 +186,9 @@ def admin_manual(request):
 ''' These views are for feature event '''
 
 class FeatureListView(ListView):
-    queryset = Feature.published.select_related('rsvp_occurrence').all()
+    def get_queryset(self):
+        from pages.models import visible_features
+        return visible_features()
     context_object_name = 'features'
     template_name = 'pages/feature.html'
 
@@ -193,6 +197,10 @@ class FeatureDetailView(DetailView):
 
     def get_queryset(self):
         return super().get_queryset().select_related('rsvp_occurrence')
+
+    def get_object(self, queryset=None):
+        from django.utils import timezone
+        return super().get_object(queryset).prepare_display(timezone.now())
 
 
 ''' These views are for alerts '''

@@ -3,6 +3,7 @@ import re
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+from schedule.validators import RSVP_MARKDOWN_LINK_PATTERN
 # Create your models here.
 
 
@@ -43,6 +44,14 @@ class Feature(models.Model):
                               choices=STATUS_CHOICES,
                               default='draft', help_text="If set to Draft, the feature FLYER will NEVER appear. If set to Published, the feature FLYER will appear between the set Publish and Expire dates.")
 
+    ongoing = models.BooleanField("Ongoing activity", default=False,
+        help_text="Use the calendar for upcoming dates and signups. Expire is the last day to promote this activity.")
+    activities = models.ManyToManyField("schedule.Event", blank=True, related_name="ongoing_features",
+        help_text="Choose the calendar activities covered by this flyer.")
+    schedule_only = models.BooleanField("Show the schedule only", default=False,
+        help_text="Show a calendar link instead of a single date for drop-in activities.")
+    rolling_rsvp = models.BooleanField("Use the next date’s RSVP list", default=False,
+        help_text="Show RSVP coming soon until that date accepts signups.")
     objects = models.Manager() # The default manager.
     published = PublishedManager() # Our custom manager.
 
@@ -55,15 +64,38 @@ class Feature(models.Model):
     def get_absolute_url(self):
         return reverse('pages:feature_details', args=[self.pk])
 
+    def prepare_display(self, now):
+        if not self.ongoing:
+            return self
+        self.next_date = None
+        for event in self.activities.all():
+            for item in event.get_occurrences(timezone.localtime(now), timezone.localtime(self.expire),
+                                              clear_prefetch=False):
+                if item.cancelled or item.end <= now or item.start >= self.expire:
+                    continue
+                if self.next_date is None or item.start < self.next_date.start:
+                    self.next_date = item
+        return self
+
+    @property
+    def signup(self):
+        if not self.ongoing:
+            return self.rsvp_occurrence
+        item = getattr(self, "next_date", None)
+        if self.rolling_rsvp and item and item.pk and item.rsvp and not item.cancelled:
+            return item
+
     @property
     def rsvp_url(self):
-        if not self.rsvp_occurrence_id:
+        if not self.signup:
             return ''
-        return reverse('pages:rsvp_detail', args=[self.rsvp_occurrence_id])
+        return reverse('pages:rsvp_detail', args=[self.signup.pk])
 
     @property
     def resolved_description(self):
         """Point legacy general RSVP links at this Feature's occurrence."""
+        if self.ongoing:
+            return RSVP_MARKDOWN_LINK_PATTERN.sub("", self.description or "")
         if not self.description or not self.rsvp_occurrence_id:
             return self.description
 
@@ -80,9 +112,18 @@ class Feature(models.Model):
     @property
     def description_has_rsvp_link(self):
         return bool(
-            self.rsvp_occurrence_id
+            self.signup
             and self.rsvp_url in (self.resolved_description or '')
         )
+
+
+def visible_features():
+    now = timezone.now()
+    features = Feature.published.filter(publish__lt=now, expire__gt=now).select_related(
+        "rsvp_occurrence").prefetch_related("activities__rule", "activities__occurrence_set")
+    active = [f.prepare_display(now) for f in features]
+    return sorted((f for f in active if not f.ongoing or f.next_date),
+                  key=lambda f: f.next_date.start if f.ongoing else f.feature_day_time)
 
 
 class Alert(models.Model):

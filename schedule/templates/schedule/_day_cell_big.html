@@ -23,7 +23,7 @@
                                               <div class="modal-content" style="background-color:LemonChiffon;">
                                                 <div class="modal-header" style="background-color:LemonChiffon;">
                                                   <button style="text-align:left;" type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>Close</button>
-                                                    <h4 class="modal-title" id="myModalLabel" style="text-align:left;">{{ o.occurrence.title }}</h4>
+                                                    <h4 class="modal-title" id="myModalLabel" style="text-align:left;">{% include "schedule/_event_title.html" with occurrence=o.occurrence %}</h4>
                                                 </div>
                                                 <div class="modal-body">
                                                   {% include 'schedule/_detail.html' %}

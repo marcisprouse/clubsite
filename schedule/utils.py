@@ -102,7 +102,7 @@ class OccurrenceReplacer:
         return [
             occ
             for _, occ in list(self.lookup.items())
-            if (occ.start < end and occ.end >= start and not occ.cancelled)
+            if occ.start < end and occ.end >= start
         ]
 
 

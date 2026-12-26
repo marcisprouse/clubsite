@@ -1,0 +1,83 @@
+{% extends "base_nav.html" %}
+{% block title %}Easy Calendar Manager{% endblock %}
+{% block head %}
+<style>
+.club-manager {max-width:940px;margin:45px auto;padding:0 18px;color:#213c43}
+.club-manager fieldset {padding:22px;border:1px solid #cadbdd;border-radius:10px;margin:20px 0}
+.club-manager label {display:block;font-weight:600}
+.club-manager input:not([type=checkbox]),.club-manager select,.club-manager textarea {padding:9px;border:1px solid #87999e;border-radius:5px;max-width:100%;display:block;width:100%}
+.club-manager button {padding:10px 16px;border:0;border-radius:5px;background:#08686c;color:white;cursor:pointer}
+.club-manager button.danger,.club-manager .errorlist {color:#92231c;background:#fff0ed}
+.club-manager .fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.club-manager .dates {max-height:380px;overflow:auto;margin:12px 0}
+.club-manager .dates label {padding:10px;border-bottom:1px solid #dae5e6;cursor:pointer}
+.club-manager input[type=checkbox] {width:18px;height:18px;vertical-align:middle;margin-right:8px}
+.club-manager button,.club-manager a {margin:4px}
+</style>
+{% endblock %}
+{% block content %}
+<div class="club-manager">
+<h1>Easy Calendar Manager</h1>
+<p>All times are Arizona time.</p>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
+{% if error %}<p role="alert" class="errorlist">{{ error }}</p>{% endif %}
+{% if action == 'add' or action == 'copy' or action == 'edit' %}
+<form method="post">
+{% csrf_token %}
+<input type="hidden" name="action" value="{{ action }}">
+{% for item in chosen %}<input type="hidden" name="dates" value="{{ item.key }}">{% endfor %}
+<fieldset>
+<h3>{% if action == 'edit' %}Edit activity{% elif action == 'copy' %}Copy as new · Empty signup list{% else %}Add an activity{% endif %}</h3>
+{{ form.non_field_errors }}
+<div class="fields">
+{% for field in form %}<div {% if field.name == 'description' %}style="grid-column:1/-1"{% endif %}>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+</div>
+{% if action == 'edit' %}
+{% if chosen.0.event.rule_id %}
+<label><input type="checkbox" name="series" {% if request.POST.series %}checked{% endif %}>Apply detail changes to this and later saved dates in this series. Times stay as scheduled. Dates generated only on the calendar are excluded.</label>
+{% endif %}
+<label><input type="checkbox" name="reschedule">I’m rescheduling the same gathering. Keep its RSVPs and volunteers if the time changes.</label>
+{% endif %}
+{% if form.is_bound and not form.errors %}
+<h4>Review {{ form.dates|length }} date{{ form.dates|pluralize }}</h4>
+<div class="dates">{% for stamp in form.dates %}<div>{{ stamp|date:"l, M j, Y · g:i a" }} – {{ form.event.end|time:"g:i a" }}</div>{% endfor %}</div>
+<button name="submit_activity" value="save">Save activity</button>
+{% endif %}
+<button name="submit_activity" value="preview">Preview dates</button>
+<a href="{{ request.get_full_path }}">Back to activities</a>
+</fieldset>
+</form>
+{% else %}
+<form method="post">{% csrf_token %}<button name="action" value="add">Add an activity</button></form>
+<fieldset>
+<h3>Find an activity</h3>
+<form method="get">
+<div class="fields">
+<label>Activity name<input name="q" value="{{ query }}" placeholder="Search by name"></label>
+<label>Eight weeks starting<input type="date" name="day" value="{{ day|date:'Y-m-d' }}"></label>
+</div>
+<button>Find dates</button>
+</form>
+<form method="post">
+{% csrf_token %}
+{% if action == 'review' and chosen %}
+<h4>Cancel only these dates?</h4>
+{% for item in chosen %}<p>{{ item.title }} · {{ item.start }}</p><input type="hidden" name="dates" value="{{ item.key }}">{% endfor %}
+<button name="action" value="cancel" class="danger">Confirm cancellation</button>
+<a href="{{ request.get_full_path }}">Go back</a>
+{% else %}
+<div class="dates">
+{% for item in rows %}
+<label><input type="checkbox" name="dates" value="{{ item.key }}" {% if item.key in selected %}checked{% endif %}>{{ item.start|date:"D, M j, Y · g:i a" }} · {% include "schedule/_event_title.html" with occurrence=item %}{% if item.rsvp %} · RSVP{% endif %}</label>
+{% empty %}No activities found for these dates.{% endfor %}
+</div>
+<button name="action" value="edit">Edit one date</button>
+<button name="action" value="copy">Copy as new</button>
+<button name="action" value="review" class="danger">Review cancellations</button>
+<button name="action" value="restore">Restore selected dates</button>
+{% endif %}
+</form>
+</fieldset>
+{% endif %}
+</div>
+{% endblock %}

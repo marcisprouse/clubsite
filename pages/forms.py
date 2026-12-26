@@ -8,6 +8,16 @@ from schedule.validators import validate_rsvp_link_format
 
 
 class FeatureAdminForm(forms.ModelForm):
+    def clean(self):
+        data = super().clean()
+        if data.get("ongoing"):
+            if not data.get("activities"):
+                self.add_error("activities", "Select a calendar activity for this flyer.")
+            data["rsvp_occurrence"] = None
+            if data.get("schedule_only") and data.get("rolling_rsvp"):
+                self.add_error("rolling_rsvp", "Show a date so members know which gathering they are joining.")
+        return data
+
     class Meta:
         model = Feature
         fields = "__all__"

@@ -1,7 +1,7 @@
 {% load i18n %}
 {% load scheduletags %}
                                 <div class="event clrc-event-detail">
-                                    <h4><strong>{{occurrence.title}}</strong></h4>
+                                    <h4><strong>{% include "schedule/_event_title.html" %}</strong></h4>
                                     <table>
                                         <tr>
                                             <td class="left"><strong>{% trans "Starts" %}</strong></td>
@@ -25,7 +25,7 @@
                                             {% endif %}
                                         {% endif %}
                                     </table>
-                                    {% if occurrence.description %}
+                                    {% if occurrence.description and not occurrence.cancelled %}
                                         <br>
                                         <h5><strong>{% trans "Description:" %}</strong></h5>
                                         <p>{{ occurrence.description|markdown }}</p>

@@ -153,12 +153,12 @@
                                 {% if feature.description %}
                                 <p>{{ feature.resolved_description|markdown|linebreaksbr }}</p>
                                 {% endif %}
-                                {% if feature.rsvp_occurrence and not feature.description_has_rsvp_link %}
+                                {% if feature.ongoing and feature.rolling_rsvp and not feature.signup %}<strong>RSVP coming soon</strong>{% elif feature.signup.cancelled %}<strong>CANCELLED</strong>{% elif feature.signup and not feature.description_has_rsvp_link %}
                                 <p><a class="button" href="{{ feature.rsvp_url }}">RSVP Here</a></p>
                                 {% endif %}
                               </div>
                               <p>
-                                  <strong>{{ feature.feature_day_time|date:"l, F d, Y" }} at {{ feature.feature_day_time|date:"g:i a" }}</strong>
+                                  {% include "pages/_feature_time.html" %}
                               </p>
                               {% if feature.location %}
                               <p>

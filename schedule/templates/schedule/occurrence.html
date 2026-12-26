@@ -34,7 +34,7 @@
                    {% trans "Delete" %} <span class="glyphicon glyphicon-remove"></span>
                   </a>
                 </div>
-                <h2 align="center">{{occurrence.title}}</h2>
+                <h2 align="center">{% include "schedule/_event_title.html" %}</h2>
                 <table align="center" class="table table-hover">
                 <tr>
                 <td>{% trans "Starts" %}</td>
@@ -52,7 +52,7 @@
                 <td>{% trans "Never. This is a 'one time only' event." %}</td>
                 {% endif %}
                 </tr></table>
-                {% if occurrence.description %}
+                {% if occurrence.description and not occurrence.cancelled %}
                 <h3>{% trans "Description" %}</h3>
                 <p>{{occurrence.description}}</p>
                 {% endif %}

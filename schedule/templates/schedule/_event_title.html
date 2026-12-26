@@ -1,1 +1,1 @@
-                        <span class="title">{{occurrence.title}}</span>
+<span class="title">{% if occurrence.cancelled %}<s>{{ occurrence.title }}</s> <strong style="color:#a32222">CANCELLED</strong>{% else %}{{ occurrence.title }}{% endif %}</span>

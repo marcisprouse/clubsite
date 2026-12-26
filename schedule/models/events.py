@@ -709,8 +709,8 @@ class Occurrence(models.Model):
     def __str__(self):
         return gettext("%(title)s -- %(start)s to %(end)s") % {
             "title": self.title,
-            "start": date(self.start, django_settings.DATE_FORMAT),
-            "end": date(self.end, django_settings.DATE_FORMAT),
+            "start": date(timezone.template_localtime(self.start), "M j, Y g:i a"),
+            "end": date(timezone.template_localtime(self.end), "M j, Y g:i a"),
         }
 
     '''def __str__(self):

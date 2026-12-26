@@ -7,6 +7,8 @@ from .models import Feature, Alert, ActivityBulletinBoard
 @admin.register(Feature)
 class FeatureAdmin(admin.ModelAdmin):
     form = FeatureAdminForm
+    filter_horizontal = ("activities",)
+    list_filter = ("ongoing", "status")
     list_display = ('title', 'rsvp_occurrence', 'description', 'feature_day_time', 'feature_location', 'featured_flyer', 'is_landscape', 'publish', 'expire', 'created', 'updated', 'status')
     search_fields = ('title', 'description')
     prepopulated_fields = {'slug': ('title',)}
