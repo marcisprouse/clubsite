@@ -3,7 +3,12 @@
 {% block head %}
 {{ block.super }}
 <style>
-  .club-directory { padding: 32px 2%; }
+  .club-directory { padding: 45px 2% 32px; }
+  .club-directory h1 {font-size:clamp(24px,3vw,36px)}
+  .club-directory form, .club-directory .letters {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0}
+  .club-directory input {padding:9px;border:1px solid #75868c;border-radius:4px;max-width:100%;min-width:0}
+  .club-directory button,.club-directory .letters a {padding:8px 12px;border:1px solid #08686c;border-radius:4px;background:white;color:#08686c}
+  .club-directory button,.club-directory .letters a[aria-current] {background:#08686c;color:white}
   .club-directory ul {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -34,25 +39,38 @@
 </style>
 {% endblock %}
 {% block content %}
+{% include "pages/page_title.html" %}
 <section class="club-directory">
   <h1>Member Profile Directory</h1>
+  <form action="{% url 'userena_profile_list' %}" method="get" role="search">
+    <label for="member-name">Find a member</label>
+    <input id="member-name" type="search" name="q" value="{{ search }}" placeholder="First or last name">
+    <button>Search</button>
+    <a href="{% url 'userena_profile_list' %}">Clear filters</a>
+  </form>
+  <nav class="letters" aria-label="Browse by last name">
+    <a href="?q={{ search|urlencode }}"{% if not initial %} aria-current="true"{% endif %}>All</a>
+    {% for letter in letters %}
+      <a href="?letter={{ letter }}&amp;q={{ search|urlencode }}"{% if letter == initial %} aria-current="true"{% endif %}>{{ letter }}</a>
+    {% endfor %}
+  </nav>
   <ul>
     {% for profile in profile_list %}
       <li>
         <a href="{% url 'userena_profile_detail' profile.user.username %}">
           <img src="{{ profile.get_mugshot_url }}" width="430" height="430" alt="" loading="lazy">
-          {{ profile.user.get_full_name|default:profile.user.username }}
+          {{ profile.user.get_full_name }}
         </a>
       </li>
     {% empty %}
-      <li>No profiles available.</li>
+      <li>No matching members.</li>
     {% endfor %}
   </ul>
   {% if is_paginated %}
     <nav aria-label="Directory pages">
-      {% if page_obj.has_previous %}<a href="{% url 'userena_profile_list_paginated' page_obj.previous_page_number %}">Previous</a>{% endif %}
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&amp;q={{ search|urlencode }}&amp;letter={{ initial }}">Previous</a>{% endif %}
       Page {{ page_obj.number }} of {{ paginator.num_pages }}
-      {% if page_obj.has_next %}<a href="{% url 'userena_profile_list_paginated' page_obj.next_page_number %}">Next</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&amp;q={{ search|urlencode }}&amp;letter={{ initial }}">Next</a>{% endif %}
     </nav>
   {% endif %}
 </section>

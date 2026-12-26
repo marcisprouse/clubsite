@@ -33,6 +33,8 @@ urlpatterns = [
     path('robots.txt', robots_txt, name='robots_txt'),
     path('admin/', admin.site.urls),
     path('accounts/signin/', account_views.signin_to_home),
+    path('accounts/', account_views.MemberDirectory.as_view(), name='userena_profile_list'),
+    path('accounts/page/<int:page>/', account_views.MemberDirectory.as_view(), name='userena_profile_list_paginated'),
     path('accounts/', include('userena.urls')),
     path('members/', include('accounts.urls')),
     path('newsletter/', include('newsletter.urls')),

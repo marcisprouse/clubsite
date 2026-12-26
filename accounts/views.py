@@ -1,6 +1,8 @@
 import logging
 
 from django.conf import settings
+from django.db.models import Q
+from string import ascii_uppercase
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -14,6 +16,25 @@ from userena import views as userena_views
 from accounts.models import MyProfile
 
 logger = logging.getLogger(__name__)
+
+
+class MemberDirectory(userena_views.ProfileListView):
+    def get_queryset(self):
+        profiles = super().get_queryset().exclude(user__last_name="")
+        self.search = self.request.GET.get("q", "").strip()
+        self.initial = self.request.GET.get("letter", "").upper()
+        if self.initial not in ascii_uppercase or len(self.initial) != 1:
+            self.initial = ""
+        if self.initial:
+            profiles = profiles.filter(user__last_name__istartswith=self.initial)
+        for word in self.search.split()[:8]:
+            profiles = profiles.filter(Q(user__first_name__icontains=word) |
+                                       Q(user__last_name__icontains=word))
+        return profiles.order_by("user__last_name", "user__first_name", "pk")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(letters=ascii_uppercase, search=self.search,
+                                        initial=self.initial, **kwargs)
 
 
 @never_cache
