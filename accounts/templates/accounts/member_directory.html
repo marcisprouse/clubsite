@@ -1,0 +1,59 @@
+{% extends "base_nav.html" %}
+{% block title %}Member Profile Directory{% endblock %}
+{% block head %}
+{{ block.super }}
+<style>
+  .club-directory { padding: 32px 2%; }
+  .club-directory ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px clamp(10px, 1vw, 24px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .club-directory li { margin: 0; padding: 0; text-align: center; }
+  .club-directory a { display: block; color: #354b70; overflow-wrap: anywhere; }
+  .club-directory a:hover, .club-directory a:focus { text-decoration: underline; }
+  .club-directory img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    margin-bottom: 5px;
+    background: #eee;
+  }
+  @media (max-width: 991px) {
+    .club-directory ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 575px) {
+    .club-directory ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<section class="club-directory">
+  <h1>Member Profile Directory</h1>
+  <ul>
+    {% for profile in profile_list %}
+      <li>
+        <a href="{% url 'userena_profile_detail' profile.user.username %}">
+          <img src="{{ profile.get_mugshot_url }}" width="430" height="430" alt="" loading="lazy">
+          {{ profile.user.get_full_name|default:profile.user.username }}
+        </a>
+      </li>
+    {% empty %}
+      <li>No profiles available.</li>
+    {% endfor %}
+  </ul>
+  {% if is_paginated %}
+    <nav aria-label="Directory pages">
+      {% if page_obj.has_previous %}<a href="{% url 'userena_profile_list_paginated' page_obj.previous_page_number %}">Previous</a>{% endif %}
+      Page {{ page_obj.number }} of {{ paginator.num_pages }}
+      {% if page_obj.has_next %}<a href="{% url 'userena_profile_list_paginated' page_obj.next_page_number %}">Next</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

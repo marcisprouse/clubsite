@@ -383,7 +383,7 @@ USERENA_USE_HTTPS = True
 # Change below if I want users to see each other's profiles.  closed, registered, open, are choices
 USERENA_DEFAULT_PRIVACY = 'registered'
 USERENA_PROFILE_DETAIL_TEMPLATE = 'userena/profile_detail.html'
-USERENA_PROFILE_LIST_TEMPLATE = 'userena/profile_list.html'
+USERENA_PROFILE_LIST_TEMPLATE = 'accounts/member_directory.html'
 USERENA_DISABLE_PROFILE_LIST = False
 USERENA_DISABLE_SIGNUP = False
 # I may want to disable sign up for this site since all users will be entered in.
