@@ -21,6 +21,10 @@ class SigninRedirectTests(SimpleTestCase):
             response = signin_to_home(request)
 
         self.assertEqual(response.content, b'response')
+        self.assertEqual(
+            userena_signin.call_args.kwargs['template_name'],
+            'accounts/signin_form.html',
+        )
         redirect_function = userena_signin.call_args.kwargs['redirect_signin_function']
         self.assertEqual(redirect_function('/accounts/not-the-homepage/', None), '/')
 

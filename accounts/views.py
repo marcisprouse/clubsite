@@ -44,6 +44,7 @@ def signin_to_home(request, *args, **kwargs):
 
     return userena_views.signin(
         request,
+        template_name='accounts/signin_form.html',
         redirect_signin_function=lambda redirect=None, user=None: '/',
     )
 

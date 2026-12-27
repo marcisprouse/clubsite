@@ -1,0 +1,99 @@
+{% extends 'userena/base_userena.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Signin" %}{% endblock %}
+
+{% block meta %}
+{{ block.super }}
+<style type="text/css">
+  .signin-form {
+    width: calc(100% - 32px);
+    max-width: 640px;
+    margin: 32px auto;
+  }
+
+  .signin-form fieldset {
+    min-width: 0;
+  }
+
+  .signin-form .signin-field label {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .signin-form .signin-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+
+  .signin-form .password-visibility {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: -6px;
+  }
+
+  .signin-form .password-visibility input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+  }
+
+  .signin-form .password-visibility label {
+    cursor: pointer;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<form action="" method="post" class="signin-form">
+  {% csrf_token %}
+  <fieldset>
+    <legend>{% trans "Signin" %}</legend>
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    {{ field.errors }}
+    {# Displaying checkboxes differently #}
+    {% if field.name == 'remember_me' %}
+    <p class="checkbox">
+    <label for="id_{{ field.name }}">{{ field }} {{ field.label }}</label>
+    </p>
+    {% else %}
+    <p class="signin-field">
+    {{ field.label_tag }}
+    {{ field }}
+    </p>
+    {% if field.name == 'password' %}
+    <p class="password-visibility">
+      <input type="checkbox" id="show-password" aria-controls="id_password">
+      <label for="show-password" id="show-password-label">{% trans "Show password" %}</label>
+    </p>
+    {% endif %}
+    {% endif %}
+    {% endfor %}
+  </fieldset>
+  <input type="submit" value="{% trans "Signin" %}" />
+  <p class="forgot-password"><a href="{% url 'userena_password_reset' %}" title="{% trans 'Forgot your password?' %}">{% trans "Forgot your password?" %}</a></p>
+  {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+</form>
+
+<script type="text/javascript">
+  (function () {
+    var toggle = document.getElementById('show-password');
+    var password = document.getElementById('id_password');
+    var label = document.getElementById('show-password-label');
+
+    if (!toggle || !password || !label) {
+      return;
+    }
+
+    toggle.addEventListener('change', function () {
+      password.type = toggle.checked ? 'text' : 'password';
+      label.textContent = toggle.checked ? '{% trans "Hide password" %}' : '{% trans "Show password" %}';
+    });
+  }());
+</script>
+{% endblock %}
