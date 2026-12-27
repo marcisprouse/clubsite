@@ -1,9 +1,9 @@
-{% extends 'userena/base_userena.html' %}
-{% load i18n %}
+{% extends 'base_nav.html' %}
+{% load i18n static %}
 
 {% block title %}{% trans "Signin" %}{% endblock %}
 
-{% block meta %}
+{% block head %}
 {{ block.super }}
 <style type="text/css">
   .signin-form {
@@ -14,6 +14,13 @@
 
   .signin-form fieldset {
     min-width: 0;
+  }
+
+  .signin-form .signin-field input {
+    border: 1px solid #89989e;
+    border-radius: 5px;
+    background: white;
+    color: #203038;
   }
 
   .signin-form .signin-field label {
@@ -49,10 +56,15 @@
 {% endblock %}
 
 {% block content %}
+<section class="page-title bg-overlay-black-30" style="background-image:url('{% static 'pages/images/bg/front_bg.jpg' %}'); background-size:cover; background-position:center">
+  <div class="container page-title-name">
+    <p>Coyote Lakes Recreation Club</p>
+    <h1>Member Sign In</h1>
+  </div>
+</section>
 <form action="" method="post" class="signin-form">
   {% csrf_token %}
   <fieldset>
-    <legend>{% trans "Signin" %}</legend>
     {{ form.non_field_errors }}
     {% for field in form %}
     {{ field.errors }}
@@ -75,7 +87,7 @@
     {% endif %}
     {% endfor %}
   </fieldset>
-  <input type="submit" value="{% trans "Signin" %}" />
+  <button type="submit" class="button">{% trans "Sign in" %}</button>
   <p class="forgot-password"><a href="{% url 'userena_password_reset' %}" title="{% trans 'Forgot your password?' %}">{% trans "Forgot your password?" %}</a></p>
   {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
 </form>
