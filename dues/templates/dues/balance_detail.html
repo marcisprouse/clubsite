@@ -16,24 +16,27 @@
 
 {% block content %}
 {% include "pages/page_title.html" %}
-    {% if request.user.my_profile.member_coyote_lakes_qualifying_address.certificate_number == balance.cert %}
-    <section class="page-section-ptb alerts-and-callouts" style="margin-bottom:20px;">
-        <div class="container mt-150">
-            <div class="row">
-                <div class="col-lg-12 col-md-12">
-                    <h3 class="mb-20"><strong>{{ request.user.first_name }}'s Club Dues Balance Information:</strong></h3>
-                    <p style="font-size:1.8em;">Your club certificate ( #{{ request.user.my_profile.member_coyote_lakes_qualifying_address.certificate_number }} )
-                     has a balance of {{ balance.balance|currency }} as of {{ last_import_date }} </p>
-                    {% if balance.balance|to_int > 0 %}
-                        <p style="font-size:1.8em;color:Red;"><strong>Please remit payment right away!</strong></p>
-                        <p style="font-size:1.8em;color:Black;"><strong><a href="{% url 'pages:paying_dues' %}">Click Here</a></strong> to learn ways to pay dues.</p>
-
-                    {% else %}
-                        <p style="font-size:1.8em;color:Green;"><strong>You do not owe the club any dues at this time.</strong></p>
-                    {% endif %}
-        </div>
-    </section>
+<section class="container page-section-ptb mt-150">
+  <div class="mx-auto" style="max-width: 680px; font-size: 18px; line-height: 1.6">
+    <h2>Balance &amp; Pay</h2>
+    {% if balance %}
+      <p>Certificate #{{ balance.cert }} · Club dues</p>
+      <h3>Balance: ${{ amount }}</h3>
+      <p>Record last updated {{ balance.updated }}</p>
+      {% if owes %}
+        {% include "dues/_payment.html" %}
+        <p><a href="{% url 'pages:paying_dues' %}">Bank bill pay and check instructions</a></p>
+        <h4>Already paid?</h4>
+        <p>Your balance updates after the club records your payment in QuickBooks and imports the spreadsheet. If you’ve already sent payment, please check with the treasurer before paying again.</p>
+      {% else %}
+        <p style="color:green"><strong>You do not owe the club any dues at this time.</strong></p>
+      {% endif %}
+    {% else %}
+      <p>We couldn’t verify your balance. Please contact the treasurer before paying.</p>
     {% endif %}
+    <a href="mailto:rec.club.acct@outlook.com">Contact the treasurer</a>
+  </div>
+</section>
 
 
 

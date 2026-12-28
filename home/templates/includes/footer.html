@@ -59,7 +59,7 @@
                                 <li><a href="{% url 'userena_profile_edit' user.username %}">Update Profile</a> </li>
                                 <li><a href="{% url 'userena_password_change' user.username %}">Change Password</a> </li>
                                 <li><a href="{% url 'userena_email_change' user.username %}">Change Email</a> </li>
-                                <li><a href="{% url 'dues:balance_detail' request.user.my_profile.member_coyote_lakes_qualifying_address.certificate_number %}">Check My Balance</a> </li>
+                                <li><a href="{% url 'dues:balance_detail' request.user.my_profile.member_coyote_lakes_qualifying_address.certificate_number %}">Balance &amp; Pay</a> </li>
                                 <li><a href="{% url 'userena_signout' %}">Logout</a> </li>
                                 <br><br>
                                 <h6 class="text-white mb-30 mt-10 text-uppercase">Our Members</h6>

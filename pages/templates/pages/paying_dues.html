@@ -58,15 +58,7 @@ page-title -->
                 <div class="row">
                     <div class="col-lg-6">
                         <br><br>
-                        <h4 class="mb-20">Zelle Instructions</h4>
-                        <a href='https://play.google.com/store/apps/details?id=com.zellepay.zelle&hl=en_US&gl=US&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src="{% static 'pages/images/google-play-badge_40.png' %}"/></a>
-                        <a href='https://apps.apple.com/us/app/zelle/id1260755201'><img height="27" alt='Download on the App Store' src="{% static 'pages/images/app_store40.jpg' %}" /></a>
-                        <p>Zelle is a way to safely send money through an app for your phone or iPad.  Use the buttons above to download the app.</p>
-                        <p><strong>OR</strong></p>
-                        <p>Many banks have Zelle built into their apps to make payments easy.  You can check to see if your bank already has it built in <a href='https://www.zellepay.com/get-started'>here.</a></p>
-                        <script src="{% static 'js/myfunction.js' %}"></script>
-                        <p><strong>Whether you use the Zelle app or use Zelle through your bank's app, you will need the Coyote Lakes Recreation Club's payment email address:</strong></p>
-                        <p>billpay@coyotelakesrecreationclub.org</p><input type="text" value="billpay@coyotelakesrecreationclub.org" id="myInput"><br><button class="button" onclick="myFunction()">Copy Email Address</button>
+                        {% include "dues/_payment.html" with memo="" %}
                     </div>
                     <div class="col-lg-6">
                         <br><br>
@@ -92,7 +84,7 @@ page-title -->
                         <strong>COYOTE LAKES RECREATION CLUB</strong><br>
                         <strong>18860 N Coyote Lakes Parkway</strong><br>
                         <strong>SURPRISE, AZ 85378</strong></p>
-                <p>We will have have payment from this site with account information available in the near future.</p>
+                <a href="https://www.zellepay.com/get-started">Find a participating bank</a>
 
             </div>
 

@@ -1,0 +1,29 @@
+<h4 class="mt-30">Pay with Zelle</h4>
+<p>Open Zelle in your banking app. Check the recipient and amount before sending.</p>
+<label for="club-email">Club email</label>
+<input readonly class="form-control mb-2" id="club-email" value="BillPay@CoyoteLakesRecreationClub.org">
+<button type="button" class="button" data-copy="club-email">Copy Zelle email</button>
+{% if memo %}
+  <p class="mt-20"><label for="club-memo">Payment memo · Check your property address before sending</label></p>
+  <input readonly class="form-control mb-2" id="club-memo" value="{{ memo }}">
+  <button type="button" class="button" data-copy="club-memo">Copy payment memo</button>
+{% else %}
+  <p>Enter your Coyote Lakes street address and dues year in the memo.</p>
+{% endif %}
+<p role="status" id="copy-status"></p>
+<script>
+  document.querySelectorAll('button[data-copy]').forEach(function (button) {
+    button.addEventListener('click', async function () {
+      const field = document.getElementById(button.dataset.copy);
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = field.id === 'club-email' ? 'Email copied.' : 'Memo copied.';
+      } catch (error) {
+        field.focus();
+        field.select();
+        status.textContent = 'Use Copy on the selected text.';
+      }
+    });
+  });
+</script>
